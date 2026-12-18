@@ -1,0 +1,16 @@
+Feature,Importance
+account_activity_consistency_score,486
+cross_border_transaction_ratio,463
+customer_contact_verification_score,440
+historical_review_quality_score,422
+counterparty_data_quality_score,415
+kyc_document_age_days,415
+high_risk_jurisdiction_transaction_pct,410
+average_account_balance_usd,406
+customer_profile_quality_score,393
+days_since_last_profile_update,383
+source_of_funds_confidence_score,379
+documentation_completeness_pct,378
+account_age_days,367
+transaction_data_coverage_pct,343
+payment_service_availability_pct,300

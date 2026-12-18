@@ -1,0 +1,8 @@
+{
+    "Model": "LightGBM",
+    "Threshold": 0.6,
+    "Precision": 0.1305,
+    "Recall": 0.3218,
+    "F1_Score": 0.1857,
+    "ROC_AUC": 0.6761813126349844
+}
