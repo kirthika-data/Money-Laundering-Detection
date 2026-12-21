@@ -1,2 +1,0 @@
-Model,Accuracy,Precision,Recall,F1_Score,ROC_AUC
-HistGradientBoosting,0.9487593954578518,0.0,0.0,0.0,0.6747600209928726

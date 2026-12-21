@@ -1,0 +1,3 @@
+Model,Threshold,Precision,Recall,F1_Score
+Tuned Logistic Regression,0.6473,0.1369,0.2742,0.1827
+Tuned LightGBM,0.6174,0.1273,0.284,0.1758
