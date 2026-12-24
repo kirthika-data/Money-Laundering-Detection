@@ -1,11 +1,19 @@
-.venv/
-venv/
-__pycache__/
-*.pyc
-.env
-.ipynb_checkpoints/
-.vscode/
-catboost_info/
+# Virtual environments
 .venv/
 venv/
 
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/
+
+# CatBoost
+catboost_info/
