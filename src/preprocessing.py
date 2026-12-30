@@ -53,4 +53,4 @@ def prepare_features(data: pd.DataFrame) -> pd.DataFrame:
     Prepare input features for the final ML pipeline.
     """
 
-    return validate_features(data)
+    return validate_features(data) 

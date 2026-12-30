@@ -1,78 +1,73 @@
-# Money Laundering Detection – FastAPI Backend
-from pathlib import Path
+# Money Laundering Detection - FastAPI Backend
+from contextlib import asynccontextmanager
 
-import joblib
-import pandas as pd
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
-# Project paths
-BASE_DIR = Path(__file__).resolve().parent.parent
+from backend.schemas import PredictionResponse, TransactionInput
+from src.config import FEATURE_COLUMNS
+from src.model_utils import load_artifacts
+from src.predict import predict_account
 
-MODEL_PATH = (
-    BASE_DIR / "models" / "final_pipeline"
-    / "final_money_laundering_pipeline.joblib"
-)
 
-THRESHOLD_PATH = (
-    BASE_DIR / "models" / "threshold" / "final_threshold.pkl"
-)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    pipeline, threshold = load_artifacts()
+    app.state.pipeline = pipeline
+    app.state.threshold = threshold
+    yield
 
-# Load model and threshold
-model = joblib.load(MODEL_PATH)
-threshold = joblib.load(THRESHOLD_PATH)
-
-# Expected input features
-FEATURES = list(model.feature_names_in_)
 
 app = FastAPI(
     title="Money Laundering Detection API",
     description="API for detecting potentially suspicious accounts.",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
-
-class TransactionInput(BaseModel):
-    account_activity_consistency_score: float
-    high_risk_jurisdiction_transaction_pct: float
-    customer_contact_verification_score: float
-    counterparty_data_quality_score: float
-    historical_review_quality_score: float
-    customer_profile_quality_score: float
-    source_of_funds_confidence_score: float
-    payment_service_availability_pct: float
-    days_since_last_profile_update: float
-    documentation_completeness_pct: float
-    transaction_data_coverage_pct: float
-    kyc_document_age_days: float
-    account_age_days: float
-    average_account_balance_usd: float
-    cross_border_transaction_ratio: float
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
 def home():
     return {
-        "message": "Money Laundering Detection API is running"
+        "message": "Money Laundering Detection API is running",
     }
 
 
-@app.post("/predict")
-def predict(data: TransactionInput):
-
-    input_data = pd.DataFrame(
-        [data.model_dump()],
-        columns=FEATURES
+@app.get("/health")
+def health():
+    loaded = (
+        hasattr(app.state, "pipeline")
+        and app.state.pipeline is not None
+        and hasattr(app.state, "threshold")
+        and app.state.threshold is not None
     )
-
-    probability = float(model.predict_proba(input_data)[0][1])
-
-    prediction = (
-        "Suspicious" if probability >= threshold else "Normal"
-    )
-
     return {
-        "prediction": prediction,
-        "suspicious_probability": round(probability, 4),
-        "threshold": round(float(threshold), 4)
+        "status": "ok" if loaded else "degraded",
+        "model_loaded": loaded,
+        "feature_count": len(FEATURE_COLUMNS),
     }
+
+
+@app.post("/predict", response_model=PredictionResponse)
+def predict(data: TransactionInput):
+    try:
+        return predict_account(
+            data.model_dump(),
+            model_pipeline=app.state.pipeline,
+            threshold=app.state.threshold,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed due to an internal error.",
+        ) from error

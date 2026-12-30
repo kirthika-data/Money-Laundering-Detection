@@ -1,3 +1,4 @@
+```gitignore
 # Virtual environments
 .venv/
 venv/
@@ -5,15 +6,27 @@ venv/
 # Python cache
 __pycache__/
 *.pyc
+*.pyo
 
 # Environment variables
 .env
+.env.*
 
 # Jupyter
 .ipynb_checkpoints/
 
 # Editor settings
 .vscode/
+.idea/
 
 # CatBoost
 catboost_info/
+
+# Temporary files
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db 
+```

@@ -1,37 +1,26 @@
+
 from pathlib import Path
 
-# Project directories
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Project Root Directory
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATASET_DIR = PROJECT_ROOT / "Dataset"
-MODELS_DIR = PROJECT_ROOT / "models"
-RESULTS_DIR = PROJECT_ROOT / "Results"
+# Project Directories
+DATASET_DIR = BASE_DIR / "Dataset"
+MODELS_DIR = BASE_DIR / "models"
+RESULTS_DIR = BASE_DIR / "Results"
 
-# Model artifact paths
-PIPELINE_PATH = (
-    MODELS_DIR / "final_pipeline" /
-    "final_money_laundering_pipeline.joblib"
-)
+# Final Model Files
+MODEL_PATH = MODELS_DIR / "trained_model" / "final_money_laundering_model.pkl"
 
-MODEL_PATH = (
-    MODELS_DIR / "trained_model" /
-    "final_money_laundering_model.pkl"
-)
+THRESHOLD_PATH = MODELS_DIR / "threshold" / "final_threshold.pkl"
 
-SCALER_PATH = (
-    MODELS_DIR / "preprocessing" /
-    "final_scaler.pkl"
-)
+PIPELINE_PATH = MODELS_DIR / "final_pipeline" / "final_money_laundering_pipeline.joblib"
 
-THRESHOLD_PATH = (
-    MODELS_DIR / "threshold" /
-    "final_threshold.pkl"
-)
-
-# Target column
+# Dataset Configuration
 TARGET_COLUMN = "money_laundering_status"
+TRAIN_DATA_PATH = DATASET_DIR / "split" / "Train_Selected_Features.csv"
 
-# Selected features
+# Selected Features
 FEATURE_COLUMNS = [
     "account_activity_consistency_score",
     "high_risk_jurisdiction_transaction_pct",
@@ -50,6 +39,6 @@ FEATURE_COLUMNS = [
     "cross_border_transaction_ratio"
 ]
 
-# Prediction labels
-NORMAL_ACCOUNT = 0
-SUSPICIOUS_ACCOUNT = 1
+# Model Configuration
+MODEL_NAME = "Tuned LightGBM"
+DEFAULT_THRESHOLD = 0.7692 
