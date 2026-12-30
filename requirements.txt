@@ -1,0 +1,26 @@
+
+# Data Processing
+pandas
+numpy
+
+# Data Visualization
+matplotlib
+seaborn
+
+# Machine Learning
+scikit-learn
+lightgbm
+xgboost
+catboost
+joblib
+
+# Backend
+fastapi
+uvicorn
+
+# Testing
+pytest
+
+# Frontend
+# HTML, CSS and JavaScript are built into the browser.
+# No Python packages required.

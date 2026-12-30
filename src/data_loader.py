@@ -17,7 +17,7 @@ def load_dataset(file_name: str) -> pd.DataFrame:
         )
 
     try:
-        return pd.read_csv(file_path)
+        return pd.read_csv(file_path, encoding="utf-8")
 
     except Exception as error:
         raise RuntimeError(
@@ -38,9 +38,9 @@ def load_dataset_from_path(file_path: str) -> pd.DataFrame:
         )
 
     try:
-        return pd.read_csv(path)
+        return pd.read_csv(path, encoding="utf-8")
 
     except Exception as error:
         raise RuntimeError(
             f"Unable to load dataset: {error}"
-        ) from error
+        ) from error 

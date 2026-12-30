@@ -2,212 +2,206 @@
 
 ## Enterprise-Level Modular Project Architecture
 
-**Project type:** Supervised Machine Learning – Binary Classification
+**Project type:** Supervised Machine Learning — Binary Classification  
+**Target variable:** `money_laundering_status`  
+**Application:** FastAPI backend with a Streamlit frontend  
+**Project focus:** Account-level money laundering risk classification
 
-**Target variable:** `money_laundering_status`
+This document describes an enterprise-style modular architecture for the Money Laundering Detection project. It separates data, notebooks, reusable machine-learning code, model artifacts, results, backend APIs, and the frontend application.
 
-**Application:** FastAPI backend with HTML, CSS and JavaScript frontend
+The project currently includes data files, notebooks, result folders, and backend files. Sections marked **[PLANNED]** describe modules that can be added as the application is developed. Existing working filenames and locations should be retained unless there is a clear reason to reorganize them.
 
-This architecture keeps the complete project as one continuous modular structure. It separates notebook experimentation from reusable Python modules and connects the saved model artifacts to a validated prediction service and web interface. The structure is based on the organization and section flow of the supplied reference architecture.
-
----
-
-## 1. Project root structure
+## 1. Project Root Structure
 
 ```text
-MONEY_LAUNDERING_DETECTION/
+Money_Laundering_Detection/
 │
 ├── Dataset/
 │   ├── raw/
-│   │   └── original_dataset.csv
-│   │
-│   └── processed/
-│       ├── Train_Selected_Features.csv
-│       └── Test_Selected_Features.csv
+│   │   └── Money_Laundering_Detection.csv
+│   ├── processed/
+│   │   ├── Cleaned_Money_Laundering_Detection.csv
+│   │   └── Preprocessed_Money_Laundering_Detection.csv
+│   └── Feature_Engineered_Money_Laundering.csv
 │
 ├── notebooks/
-│   ├── 01_Data_Understanding.ipynb
-│   ├── 02_Exploratory_Data_Analysis.ipynb
-│   ├── 03_Data_Cleaning.ipynb
-│   ├── 04_Feature_Selection.ipynb
-│   ├── 05_Data_Preprocessing.ipynb
-│   ├── 06_Model_Training_Comparison.ipynb
+│   ├── 01_Data_Quantity.ipynb
+│   ├── 02_Data_Cleaning.ipynb
+│   ├── 03_Data_Preprocessing.ipynb
+│   ├── 04_Exploratory_Data_Analysis.ipynb
+│   ├── 05_Feature_Engineering.ipynb
+│   ├── 06_Feature_Selection.ipynb
 │   ├── 07_Model_Building.ipynb
-│   ├── 08_Model_Evaluation.ipynb
-│   └── 09_Final_Pipeline.ipynb
+│   └── catboost_info/
 │
-├── src/
+├── src/                                      [PLANNED]
 │   ├── __init__.py
 │   ├── config.py
-│   ├── data_loader.py
-│   ├── data_cleaning.py
-│   ├── feature_selection.py
-│   ├── preprocessing.py
-│   ├── model_training.py
-│   ├── model_comparison.py
-│   ├── hyperparameter_tuning.py
-│   ├── threshold_tuning.py
-│   ├── model_evaluation.py
-│   ├── model_pipeline.py
-│   └── prediction.py
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── loader.py
+│   │   ├── cleaning.py
+│   │   └── preprocessing.py
+│   ├── features/
+│   │   ├── __init__.py
+│   │   ├── engineering.py
+│   │   └── selection.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── training.py
+│   │   ├── comparison.py
+│   │   ├── tuning.py
+│   │   └── evaluation.py
+│   └── pipeline/
+│       ├── __init__.py
+│       └── prediction.py
 │
-├── models/
+├── models/                                   [PLANNED]
 │   ├── final_pipeline/
-│   │   └── final_money_laundering_pipeline.joblib
-│   │
 │   ├── preprocessing/
-│   │   └── final_scaler.pkl
-│   │
-│   └── threshold/
-│       └── final_threshold.pkl
+│   └── metadata/
 │
 ├── backend/
 │   ├── __init__.py
-│   ├── main.py
-│   ├── schemas.py
-│   └── prediction.py
+│   ├── main.py                               # Existing
+│   ├── schemas.py                            # Existing
+│   └── app/                                  [PLANNED MODULAR LAYOUT]
+│       ├── __init__.py
+│       ├── main.py
+│       ├── api/
+│       │   └── v1/
+│       │       ├── endpoints/
+│       │       │   ├── prediction.py
+│       │       │   └── health.py
+│       │       └── router.py
+│       ├── config/
+│       │   └── settings.py
+│       ├── core/
+│       │   ├── logging.py
+│       │   └── ml/
+│       │       └── model_loader.py
+│       ├── services/
+│       │   ├── prediction_service.py
+│       │   ├── feature_validation_service.py
+│       │   └── model_inference_service.py
+│       ├── schemas/
+│       │   ├── account_schema.py
+│       │   └── prediction_schema.py
+│       └── utils/
+│           └── feature_utils.py
 │
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
+├── frontend/                                 [PLANNED]
+│   ├── app.py
+│   ├── pages/
+│   │   ├── dashboard/
+│   │   ├── prediction/
+│   │   └── model_information/
+│   ├── components/
+│   │   ├── account_input/
+│   │   ├── prediction_result/
+│   │   └── dashboard/
+│   ├── services/
+│   │   └── prediction_api.py
+│   ├── config/
+│   │   └── settings.py
+│   ├── assets/
+│   │   ├── css/
+│   │   ├── images/
+│   │   └── icons/
+│   └── tests/                                [PLANNED IF REQUIRED]
 │
 ├── Results/
+│   ├── feature_selection/
+│   │   └── plots/
 │   ├── model_comparison/
-│   ├── evaluation/
-│   └── visualizations/
+│   └── evaluation/
 │
-├── tests/
-│   ├── test_prediction.py
-│   └── test_api.py
+├── tests/                                    [PLANNED]
+│   ├── backend/
+│   │   ├── test_prediction_api.py
+│   │   └── test_health_api.py
+│   └── frontend/
+│       └── test_prediction_ui.py
+│
+├── documentation/
+│   └── Money_Laundering_Detection_Modular_Structure.md
 │
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-**Note:** This is the proposed logical organization, not a requirement to recreate every file or notebook. Keep the existing names and locations that are already working. The raw dataset filename and notebook names above are illustrative; retain the actual filenames in your project. Move or group existing result files only when needed, and do not create duplicate copies.
+**Structure note:** Keep existing files in their current working locations. The proposed `src/`, `models/`, modular backend, frontend, and tests folders can be added as their functionality is implemented. Do not create duplicate notebooks or duplicate dataset files just to match this example.
 
----
+## 2. Dataset Module
 
-## 2. Dataset module
-
-The `Dataset` folder stores the original dataset and the prepared feature files used for model development and evaluation. The current project uses the target column `money_laundering_status` and a selected set of 15 input features.
-
-**Dataset structure**
+The `Dataset/` directory stores the original source data and the processed datasets used for analysis and model development.
 
 ```text
 Dataset/
-│
 ├── raw/
-│   └── original_dataset.csv
-│
-└── processed/
-    ├── Train_Selected_Features.csv
-    └── Test_Selected_Features.csv
+│   └── Money_Laundering_Detection.csv
+├── processed/
+│   ├── Cleaned_Money_Laundering_Detection.csv
+│   └── Preprocessed_Money_Laundering_Detection.csv
+└── Feature_Engineered_Money_Laundering.csv
 ```
 
-**Purpose**
-
-| Folder / File | Responsibility |
+| Location | Responsibility |
 |---|---|
-| `raw/` | Retains the original source dataset without overwriting it. |
-| `processed/` | Stores cleaned and selected-feature datasets prepared for training and evaluation. |
-| `Train_Selected_Features.csv` | Contains the training records and selected input columns, including the target where applicable. |
-| `Test_Selected_Features.csv` | Contains the held-out records used for validation/testing according to the project split. |
+| `Dataset/raw/` | Keeps the original dataset unchanged. |
+| `Dataset/processed/` | Stores cleaned and preprocessed datasets. |
+| `Feature_Engineered_Money_Laundering.csv` | Stores data containing features created during feature engineering. |
 
 **Target column:** `money_laundering_status`
 
-**Selected input features (15):**
+Use the feature names and target values present in the actual dataset. Exclude the target column from model input features.
 
-1. `account_activity_consistency_score`
-2. `high_risk_jurisdiction_transaction_pct`
-3. `customer_contact_verification_score`
-4. `counterparty_data_quality_score`
-5. `historical_review_quality_score`
-6. `customer_profile_quality_score`
-7. `source_of_funds_confidence_score`
-8. `payment_service_availability_pct`
-9. `days_since_last_profile_update`
-10. `documentation_completeness_pct`
-11. `transaction_data_coverage_pct`
-12. `kyc_document_age_days`
-13. `account_age_days`
-14. `average_account_balance_usd`
-15. `cross_border_transaction_ratio`
+## 3. Jupyter Notebook Module
 
----
+The notebooks contain the project’s data analysis, experimentation, visualizations, and model-building work.
 
-## 3. Jupyter Notebook module
-
-Jupyter notebooks are used for data understanding, visualization, experimentation and documenting model development. The existing notebooks remain the working record of the analysis; reusable functions can be moved into `src` only when they are needed by more than one notebook or by the application.
-
-| Notebook / Activity | Responsibility |
+| Notebook | Responsibility |
 |---|---|
-| Data understanding | Inspect dataset dimensions, columns, data types and target distribution. |
-| Exploratory data analysis | Study feature distributions, relationships, correlations and class imbalance. |
-| Data cleaning | Handle duplicates, missing values, invalid values and data-quality issues. |
-| Feature selection | Select and verify the 15 input features used by the model. |
-| Data preprocessing | Prepare features and apply the approved scaling or transformations. |
-| Model training and comparison | Train Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM and CatBoost. |
-| Model building and tuning | Tune the selected candidate and determine the classification threshold using validation data. |
-| Model evaluation | Evaluate the final model on held-out test data using classification metrics. |
-| Final pipeline | Build, save, reload and verify the final prediction artifacts. |
+| `01_Data_Quantity.ipynb` | Review dataset dimensions, columns, data types, missing values, and target distribution. |
+| `02_Data_Cleaning.ipynb` | Inspect duplicates, missing values, invalid values, and data-quality issues. |
+| `03_Data_Preprocessing.ipynb` | Prepare model inputs and apply required preprocessing. |
+| `04_Exploratory_Data_Analysis.ipynb` | Explore feature distributions, relationships, correlations, and class imbalance. |
+| `05_Feature_Engineering.ipynb` | Create or transform features for modeling. |
+| `06_Feature_Selection.ipynb` | Select and review the input features used by the model. |
+| `07_Model_Building.ipynb` | Train, compare, tune, and evaluate candidate models. |
 
-**Important:** The notebook names are descriptive examples. Continue with your actual notebook files, including `07_Model_Building.ipynb`, rather than creating duplicate notebooks solely to match this list.
+Use notebooks for exploration and experiments. Move code into `src/` when it needs to be reused by multiple notebooks or by the application.
 
----
+### CatBoost Training Logs
 
-## 4. Source code modular structure
+`notebooks/catboost_info/` contains files generated during CatBoost training, such as training metrics and timing logs. These files can remain in the project while they are useful for inspecting training progress. They are not required as input to the prediction application.
 
-The `src` folder contains reusable Python logic. Each module has a focused responsibility so the same preparation, model and prediction logic can be used consistently by notebooks and the backend.
+## 4. Reusable Source Code Module
 
-**Source code structure**
+The proposed `src/` package contains reusable machine-learning logic. Each module has a focused responsibility.
 
-```text
-src/
-│
-├── __init__.py
-├── config.py
-├── data_loader.py
-├── data_cleaning.py
-├── feature_selection.py
-├── preprocessing.py
-├── model_training.py
-├── model_comparison.py
-├── hyperparameter_tuning.py
-├── threshold_tuning.py
-├── model_evaluation.py
-├── model_pipeline.py
-└── prediction.py
-```
-
-**Module responsibilities**
-
-| Python module | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `config.py` | Centralizes project paths, target name, selected feature names and artifact locations. |
-| `data_loader.py` | Loads raw and processed datasets from the configured locations. |
-| `data_cleaning.py` | Provides reusable duplicate, missing-value and data-quality handling functions. |
-| `feature_selection.py` | Maintains the approved feature list and feature-order contract. |
-| `preprocessing.py` | Applies the preprocessing/scaling steps used during model training. |
-| `model_training.py` | Trains the candidate classification algorithms using the agreed training split. |
-| `model_comparison.py` | Compares candidate models using consistent classification metrics. |
-| `hyperparameter_tuning.py` | Tunes the selected model using training and validation data. |
-| `threshold_tuning.py` | Selects a classification threshold using validation predictions and the chosen objective, such as F1-score. |
-| `model_evaluation.py` | Generates confusion matrix, classification report, ROC-AUC and other final metrics. |
-| `model_pipeline.py` | Assembles and saves the final reusable inference pipeline and associated artifacts. |
-| `prediction.py` | Loads the saved artifacts, validates input features and returns prediction results. |
+| `src/config.py` | Defines shared project paths, target name, feature names, and artifact locations. |
+| `src/data/loader.py` | Loads raw and processed datasets. |
+| `src/data/cleaning.py` | Provides reusable data-cleaning functions. |
+| `src/data/preprocessing.py` | Applies the transformations used during model training. |
+| `src/features/engineering.py` | Creates or transforms model features. |
+| `src/features/selection.py` | Maintains the selected feature list and expected feature order. |
+| `src/models/training.py` | Trains candidate classification models. |
+| `src/models/comparison.py` | Compares models using consistent data splits and metrics. |
+| `src/models/tuning.py` | Tunes model parameters or a classification threshold using validation data. |
+| `src/models/evaluation.py` | Produces final evaluation metrics and reports. |
+| `src/pipeline/prediction.py` | Loads the model artifacts, validates prediction input, and returns a result. |
 
-Keep the notebook code in place unless a function is genuinely reused by the backend or other modules. The source modules describe the intended reusable design; they do not imply that every file must be created immediately.
+Create these modules as reusable functionality is introduced. The proposed tree does not imply that every file already exists.
 
----
+## 5. Model Training and Selection
 
-## 5. Model training and selection
+This project is a binary classification problem. The target, `money_laundering_status`, identifies whether an account is labelled as suspicious or non-suspicious.
 
-The project is a binary classification problem. The target indicates whether an account is labelled as involved in money laundering (1) or not (0). The dataset is imbalanced, so model comparison should consider precision, recall and F1-score rather than relying on accuracy alone.
-
-**Candidate algorithms**
+Candidate algorithms may include:
 
 - Logistic Regression
 - Decision Tree
@@ -216,17 +210,13 @@ The project is a binary classification problem. The target indicates whether an 
 - LightGBM
 - CatBoost
 
-Model selection should be based on validation results and the project's objective. Threshold tuning is performed using validation data; the held-out test set is reserved for final evaluation.
+Because the dataset is imbalanced, compare models using precision, recall, F1-score, and ROC-AUC in addition to accuracy. Select the final model based on validation results and the project’s detection objective.
 
-The current project records a tuned Logistic Regression threshold of approximately **0.6473** in the latest reported validation run. Treat the saved threshold artifact as the source of truth at inference time, and verify that it corresponds to the exact model artifact being loaded.
+Use validation data for model selection and threshold tuning. Reserve the held-out test data for final evaluation.
 
----
+## 6. Evaluation Module
 
-## 6. Evaluation module
-
-The final model is evaluated using the held-out test dataset.
-
-**Evaluation metrics**
+Evaluate the selected model on held-out test data.
 
 | Metric | Meaning |
 |---|---|
@@ -234,194 +224,229 @@ The final model is evaluated using the held-out test dataset.
 | Precision | Proportion of accounts predicted suspicious that are labelled positive. |
 | Recall | Proportion of labelled suspicious accounts detected by the model. |
 | F1-score | Harmonic mean of precision and recall. |
-| ROC-AUC | Measures ranking performance across classification thresholds. |
-| Confusion matrix | Shows true negatives, false positives, false negatives and true positives. |
+| ROC-AUC | Measures the model’s ranking performance across classification thresholds. |
+| Confusion matrix | Shows true negatives, false positives, false negatives, and true positives. |
 
-**Evaluation flow**
-
-```text
-Testing Features (X_test)
-          │
-          ▼
-      Saved Model
-          │
-          ▼
-  Suspicious Probabilities
-          │
-          ▼
-   Apply Saved Threshold
-          │
-          ▼
-   Predicted Class Labels
-          │
-          ▼
-     Compare with y_test
-          │
-          ▼
- Precision | Recall | F1 | ROC-AUC | Confusion Matrix
-```
-
-The reported test results for the latest Logistic Regression run were:
-
-| Metric | Score |
-|---|---:|
-| Accuracy | 0.8731 |
-| Precision | 0.1329 |
-| Recall | 0.2674 |
-| F1-score | 0.1775 |
-| ROC-AUC | 0.6766 |
-
-The recall result indicates that many labelled suspicious cases were not detected; this limitation should be stated clearly in project reporting.
-
-Use test results for final reporting, not repeated model or threshold tuning. Store comparison tables, classification reports and plots in `Results` without overwriting the original experiment outputs.
-
----
-
-## 7. Final machine learning pipeline
-
-The final inference flow must apply the same feature order and preprocessing assumptions used during training, then generate a probability and compare it with the saved classification threshold.
-
-**Final inference flow**
+### Evaluation Flow
 
 ```text
-New Account / Transaction Features
-              │
-              ▼
-        Input Validation
-              │
-              ▼
-       Feature Order Check
-              │
-              ▼
-  Saved Preprocessing (if required)
-              │
-              ▼
-          Trained Model
-              │
-              ▼
-      Suspicious Probability
-              │
-              ▼
-         Saved Threshold
-              │
-              ▼
-     Normal / Suspicious Result
+Held-Out Test Features
+          │
+          ▼
+     Saved Model
+          │
+          ▼
+ Suspicious Probabilities
+          │
+          ▼
+ Apply Selected Threshold
+          │
+          ▼
+  Predicted Class Labels
+          │
+          ▼
+ Compare with Test Labels
+          │
+          ▼
+Metrics and Evaluation Report
 ```
 
-**Current model artifact organization**
+Store evaluation reports, model comparison tables, and plots in `Results/`. Keep test data reserved for final reporting rather than repeated model or threshold tuning.
+
+## 7. Model Artifacts and Inference Pipeline
+
+The application should load the model and any required preprocessing artifacts as a matching set.
 
 ```text
 models/
-│
 ├── final_pipeline/
 │   └── final_money_laundering_pipeline.joblib
-│
 ├── preprocessing/
 │   └── final_scaler.pkl
-│
-└── threshold/
-    └── final_threshold.pkl
+└── metadata/
+    └── model_metadata.json
 ```
 
-**Artifact integration check:** Inspect what is stored inside `final_money_laundering_pipeline.joblib` before using `final_scaler.pkl` separately. If the joblib pipeline already contains the fitted scaler or other preprocessing, do not scale the input a second time. If preprocessing is external to the saved model, apply the matching scaler exactly once and in the same feature order used during training.
+These artifact names are examples for the proposed layout. Use the actual names of the saved artifacts in the project.
 
-For reliable operation, keep the model, preprocessing artifact (when separately required) and threshold together as one versioned set. Optional metadata such as the feature list, model version, training date and validation metrics can be stored alongside the artifacts when implemented.
+Inspect whether the saved pipeline already contains preprocessing such as scaling. Apply preprocessing exactly once and preserve the same feature order used during training. Keep metadata such as the feature list, model version, and training details alongside the matching model artifacts when available.
 
----
+## 8. Prediction Module
 
-## 8. Prediction module
+The prediction module provides one reusable path from validated account data to the model result.
 
-The prediction module provides a single reusable inference function. It receives the selected account features, validates the input and loads the saved model artifacts.
+### Expected Workflow
 
-**Expected workflow**
+1. Receive an account record with all required model input features.
+2. Check that required feature names are present and values are valid.
+3. Arrange the input columns in the exact order expected by the model.
+4. Apply the matching preprocessing, if required.
+5. Generate the suspicious probability.
+6. Apply the selected classification threshold.
+7. Return the predicted class, readable label, and probability.
 
-1. Receive one account record containing all 15 required features.
-2. Check that required feature names are present, values are numeric where expected, and no required value is missing.
-3. Arrange the input columns in the exact feature order used during training.
-4. Load the matching model pipeline and apply preprocessing exactly once.
-5. Generate the suspicious probability and compare it with the saved threshold.
-6. Return the predicted class, readable label and probability to the backend.
+Example response:
 
-**Example interface after implementation**
-
-```python
-from src.prediction import predict_account
-
-
-# result = predict_account(account_features)
-
-# Expected result may include:
-# {
-#     "prediction": 1,
-#     "label": "Suspicious",
-#     "suspicious_probability": 0.72
-# }
+```json
+{
+  "prediction": 1,
+  "label": "Suspicious",
+  "suspicious_probability": 0.72
+}
 ```
 
-The example describes the intended interface; the exact return structure must match the implemented prediction function and the backend response schema.
+The actual response structure must match the implemented backend schema.
 
----
+## 9. Application Module — FastAPI Backend and Streamlit Frontend
 
-## 9. Application module – FastAPI and frontend
+The application is divided into two modules. The FastAPI backend provides prediction endpoints. The Streamlit frontend collects account information, sends it to the API, and displays the prediction result.
 
-The application connects the user interface to the trained model through a FastAPI backend. The frontend collects the required account features and displays the returned risk prediction.
-
-**Backend structure**
+### 9.1 Backend Module — FastAPI
 
 ```text
-backend/
-│
-├── __init__.py
-├── main.py
-├── schemas.py
-└── prediction.py
+backend/                                     [PARTIALLY EXISTING; MODULAR LAYOUT PLANNED]
+└── app/
+    ├── __init__.py
+    ├── main.py
+    │
+    ├── api/
+    │   └── v1/
+    │       ├── endpoints/
+    │       │   ├── prediction.py
+    │       │   └── health.py
+    │       └── router.py
+    │
+    ├── config/
+    │   └── settings.py
+    │
+    ├── core/
+    │   ├── logging.py
+    │   └── ml/
+    │       └── model_loader.py
+    │
+    ├── services/
+    │   ├── prediction_service.py
+    │   ├── feature_validation_service.py
+    │   └── model_inference_service.py
+    │
+    ├── schemas/
+    │   ├── account_schema.py
+    │   └── prediction_schema.py
+    │
+    └── utils/
+        └── feature_utils.py
 ```
 
-**Frontend structure**
-
-```text
-frontend/
-│
-├── index.html
-├── style.css
-└── script.js
-```
-
-**Application responsibilities**
-
-| File | Responsibility |
+| File or folder | Responsibility |
 |---|---|
-| `backend/main.py` | Creates the FastAPI application, exposes the prediction endpoint and handles API responses. |
-| `backend/schemas.py` | Defines and validates the request and response data structures, including the required features. |
-| `backend/prediction.py` | Calls the reusable prediction function and returns its result to the API layer. |
-| `frontend/index.html` | Provides the form for entering the 15 selected account features and a result area. |
-| `frontend/style.css` | Defines the layout, styling, responsive behavior and visual states. |
-| `frontend/script.js` | Reads form values, sends a request to FastAPI and displays the prediction response or validation error. |
+| `backend/app/main.py` | Creates the FastAPI application and registers API routes. |
+| `backend/app/api/v1/endpoints/prediction.py` | Defines the prediction endpoint. |
+| `backend/app/api/v1/endpoints/health.py` | Provides an endpoint for checking whether the API is running. |
+| `backend/app/api/v1/router.py` | Groups and registers API endpoints. |
+| `backend/app/config/settings.py` | Stores backend settings and configured paths. |
+| `backend/app/core/logging.py` | Configures application logging. |
+| `backend/app/core/ml/model_loader.py` | Loads the model and matching preprocessing artifacts. |
+| `backend/app/services/prediction_service.py` | Coordinates a prediction request and prepares the response. |
+| `backend/app/services/feature_validation_service.py` | Checks input feature names, values, and order. |
+| `backend/app/services/model_inference_service.py` | Runs inference using the loaded model. |
+| `backend/app/schemas/account_schema.py` | Defines the account feature input schema. |
+| `backend/app/schemas/prediction_schema.py` | Defines the prediction response schema. |
+| `backend/app/utils/feature_utils.py` | Provides shared feature-related helper functions. |
 
-The backend should return a clear result such as prediction, label and suspicious_probability. It should also handle invalid inputs and model-loading errors without exposing internal file paths or sensitive details.
+The project currently has `backend/main.py` and `backend/schemas.py`. The tree above is a proposed modular organization. If adopted, move or split the existing code into the corresponding `backend/app/` modules and update imports and run commands to match.
 
-A suspicious prediction is a model-generated risk flag for further human review. It is not proof that an account holder has committed a crime and should not be presented as a final legal determination.
+### 9.2 Frontend Module — Streamlit
 
----
+```text
+frontend/                                    [PLANNED]
+├── app.py
+│
+├── pages/
+│   ├── dashboard/
+│   ├── prediction/
+│   └── model_information/
+│
+├── components/
+│   ├── account_input/
+│   ├── prediction_result/
+│   └── dashboard/
+│
+├── services/
+│   └── prediction_api.py
+│
+├── config/
+│   └── settings.py
+│
+├── assets/
+│   ├── css/
+│   ├── images/
+│   └── icons/
+│
+└── tests/                                   [PLANNED IF REQUIRED]
+```
 
-## 10. Project workflow
+| File or folder | Responsibility |
+|---|---|
+| `frontend/app.py` | Starts the Streamlit application and assembles the main interface. |
+| `frontend/pages/dashboard/` | Contains dashboard pages and summary views. |
+| `frontend/pages/prediction/` | Contains the account prediction page. |
+| `frontend/pages/model_information/` | Presents suitable information about the model and its output. |
+| `frontend/components/account_input/` | Collects account feature values from the user. |
+| `frontend/components/prediction_result/` | Displays the predicted label and suspicious probability. |
+| `frontend/components/dashboard/` | Holds reusable dashboard interface components. |
+| `frontend/services/prediction_api.py` | Sends prediction requests to FastAPI and handles responses or connection errors. |
+| `frontend/config/settings.py` | Stores frontend settings, including the backend API base URL. |
+| `frontend/assets/` | Stores interface styles and visual assets. |
+| `frontend/tests/` | Holds frontend tests if they are added. |
 
-The complete project follows the workflow below, from the original dataset to the final prediction interface.
+### 9.3 Backend–Frontend Prediction Flow
+
+```text
+User enters account features
+            │
+            ▼
+Streamlit account input
+            │
+            ▼
+Frontend API service sends request
+            │
+            ▼
+FastAPI prediction endpoint
+            │
+            ▼
+Request schema validation
+            │
+            ▼
+Prediction service
+            │
+            ▼
+Model and preprocessing artifacts
+            │
+            ▼
+Prediction response returned
+            │
+            ▼
+Streamlit displays the result
+```
+
+The response should follow the implemented API schema and include a prediction label and suspicious probability when available. A suspicious prediction is a model-generated risk flag for further human review. It is not proof of criminal activity or a legal determination.
+
+## 10. Project Workflow
 
 ```text
 Original Dataset
        │
        ▼
-Data Understanding
-       │
-       ▼
-Exploratory Data Analysis
+Data Quantity and Quality Review
        │
        ▼
 Data Cleaning
        │
        ▼
-Feature Selection
+Exploratory Data Analysis
+       │
+       ▼
+Feature Engineering and Selection
        │
        ▼
 Data Preprocessing
@@ -433,19 +458,13 @@ Train / Validation / Test Preparation
 Candidate Model Training
        │
        ▼
-Model Comparison
+Model Comparison and Tuning
        │
        ▼
-Hyperparameter Tuning
+Final Test Evaluation
        │
        ▼
-Classification Threshold Tuning
-       │
-       ▼
-Final Model Evaluation
-       │
-       ▼
-Save Model, Preprocessing and Threshold Artifacts
+Save Matching Model Artifacts
        │
        ▼
 Reusable Prediction Module
@@ -454,25 +473,17 @@ Reusable Prediction Module
 FastAPI Prediction Endpoint
        │
        ▼
-HTML / CSS / JavaScript Frontend
+Streamlit Frontend
        │
        ▼
-Display Normal or Suspicious Risk Result
+Display Prediction Result
 ```
 
----
+## 11. Dependencies and Execution
 
-## 11. Installation and execution
+Keep dependencies aligned with the modules actually implemented in the project.
 
-Install the project dependencies from the project root:
-
-**Install dependencies**
-
-```bash
-pip install -r requirements.txt
-```
-
-**Core machine-learning dependencies may include:**
+Possible machine-learning dependencies:
 
 ```text
 pandas
@@ -486,30 +497,59 @@ lightgbm
 catboost
 ```
 
-**Application dependencies:**
+Possible application dependencies:
 
 ```text
 fastapi
 uvicorn
 pydantic
+streamlit
+requests
 ```
 
-Keep `requirements.txt` aligned with the packages actually used by the project and the working Python environment. Add only dependencies required by the implemented modules.
+Install project dependencies from the project root:
 
-**Run the FastAPI backend from the project root:**
+```bash
+pip install -r requirements.txt
+```
+
+If the FastAPI application instance is defined as `app` in `backend/main.py`, run it from the project root with:
 
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-Open the frontend page using the local development setup selected for the project, then submit the form to the FastAPI prediction endpoint. The endpoint path and frontend API URL must match the implementation.
+Run the Streamlit frontend in another terminal after `frontend/app.py` has been implemented:
 
----
+```bash
+streamlit run frontend/app.py
+```
 
-## 12. Final architecture summary
+The frontend API base URL must match the host and port used by FastAPI. Update the FastAPI command if the app instance is moved to another module.
 
-The project follows one continuous modular machine-learning application workflow:
+## 12. Architecture Summary
 
-- **Dataset module:** Stores the original and processed datasets.
-- **Notebook module:** Supports analysis, experimentation, training and evaluation.
-- **
+The project is organized into these modules:
+
+- **Dataset module:** Stores the source and prepared datasets.
+- **Notebook module:** Supports analysis, experimentation, and model development.
+- **Source module:** Contains reusable data, feature, model, and prediction logic.
+- **Model module:** Stores the final model and matching preprocessing artifacts.
+- **Results module:** Stores comparisons, evaluation reports, and visualizations.
+- **Backend module:** Validates requests and exposes prediction endpoints through FastAPI.
+- **Frontend module:** Collects account inputs and displays prediction results through Streamlit.
+- **Tests module:** Holds backend and frontend tests as testing is added.
+- **Documentation module:** Stores architecture and project documentation.
+
+The central application flow is:
+
+```text
+Validated Account Features
+        → Matching Preprocessing and Model
+        → Suspicious Probability
+        → Classification Threshold
+        → Prediction Response
+        → Frontend Result
+```
+
+This is a proposed modular architecture for the Money Laundering Detection project. Existing files remain the source of truth. Add planned modules as their functionality is implemented, and keep application outputs consistent with the model and preprocessing artifacts used during training.

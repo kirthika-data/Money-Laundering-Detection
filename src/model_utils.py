@@ -1,45 +1,54 @@
-import joblib
-
-from src.config import (
-    PIPELINE_PATH,
-    THRESHOLD_PATH
-)
+import numpy as np
+import pandas as pd
 
 
-def load_pipeline():
-    """Load the final preprocessing and classification pipeline."""
+def validate_input(data: pd.DataFrame, expected_features: list) -> pd.DataFrame:
+    """Validate input data before prediction."""
 
-    if not PIPELINE_PATH.is_file():
-        raise FileNotFoundError(
-            f"Pipeline file not found: {PIPELINE_PATH}"
+    if not isinstance(data, pd.DataFrame):
+        raise TypeError("Input data must be a pandas DataFrame.")
+
+    if data.empty:
+        raise ValueError("Input dataset is empty.")
+
+    missing_features = [
+        feature for feature in expected_features
+        if feature not in data.columns
+    ]
+
+    if missing_features:
+        raise ValueError(
+            f"Missing required features: {missing_features}"
         )
 
-    return joblib.load(PIPELINE_PATH)
+    data = data[expected_features].copy()
+
+    if data.isnull().any().any():
+        raise ValueError("Input data contains missing values.")
+
+    return data
 
 
-def load_threshold():
-    """Load the optimized classification threshold."""
+def predict_probabilities(model, data: pd.DataFrame) -> np.ndarray:
+    """Generate prediction probabilities."""
 
-    if not THRESHOLD_PATH.is_file():
-        raise FileNotFoundError(
-            f"Threshold file not found: {THRESHOLD_PATH}"
+    if not hasattr(model, "predict_proba"):
+        raise AttributeError(
+            "The selected model does not support predict_proba()."
         )
 
-    threshold = joblib.load(THRESHOLD_PATH)
+    probabilities = model.predict_proba(data)[:, 1]
 
-    if not isinstance(threshold, (int, float)):
-        raise ValueError("Invalid threshold value.")
+    return probabilities
+
+
+def apply_threshold(
+    probabilities: np.ndarray,
+    threshold: float
+) -> np.ndarray:
+    """Convert prediction probabilities into binary classes."""
 
     if not 0 <= threshold <= 1:
         raise ValueError("Threshold must be between 0 and 1.")
 
-    return float(threshold)
-
-
-def load_artifacts():
-    """Load all required prediction artifacts."""
-
-    pipeline = load_pipeline()
-    threshold = load_threshold()
-
-    return pipeline, threshold
+    return (probabilities >= threshold).astype(int) 
