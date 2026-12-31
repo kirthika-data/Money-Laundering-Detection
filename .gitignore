@@ -1,4 +1,4 @@
-```gitignore
+
 # Virtual environments
 .venv/
 venv/
@@ -15,12 +15,16 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
+# Pytest
+.pytest_cache/
+
 # Editor settings
 .vscode/
 .idea/
 
-# CatBoost
+# CatBoost generated files
 catboost_info/
+notebooks/catboost_info/
 
 # Temporary files
 *.log
@@ -28,5 +32,4 @@ catboost_info/
 
 # OS files
 .DS_Store
-Thumbs.db 
-```
+Thumbs.db

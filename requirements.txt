@@ -1,26 +1,27 @@
 
 # Data Processing
-pandas
-numpy
+numpy==2.5.5
+pandas==3.1.2
 
 # Data Visualization
-matplotlib
-seaborn
+matplotlib==3.11.2
+seaborn==0.13.2
 
 # Machine Learning
-scikit-learn
-lightgbm
-xgboost
-catboost
-joblib
+scikit-learn==1.6.1
+imbalanced-learn==0.14.2
+lightgbm==4.7.0
+xgboost==3.4.1
+catboost==1.2.10
+joblib==1.6.0
 
 # Backend
-fastapi
-uvicorn
+fastapi==0.170.7
+uvicorn==0.58.0
 
 # Testing
-pytest
+pytest==9.2.0
 
-# Frontend
-# HTML, CSS and JavaScript are built into the browser.
-# No Python packages required.
+# Jupyter Notebook
+jupyter==1.1.1
+ipykernel==7.4.0
