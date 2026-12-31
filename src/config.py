@@ -50,21 +50,21 @@ THRESHOLD_PATH = (
 
 # Selected Features
 FEATURE_COLUMNS = [
-    "account_activity_consistency_score",
     "high_risk_jurisdiction_transaction_pct",
-    "customer_contact_verification_score",
-    "counterparty_data_quality_score",
-    "historical_review_quality_score",
-    "customer_profile_quality_score",
+    "cash_transaction_ratio",
     "source_of_funds_confidence_score",
-    "payment_service_availability_pct",
-    "days_since_last_profile_update",
+    "cross_border_transaction_ratio",
+    "account_activity_consistency_score",
     "documentation_completeness_pct",
+    "customer_profile_quality_score",
     "transaction_data_coverage_pct",
-    "kyc_document_age_days",
-    "account_age_days",
-    "average_account_balance_usd",
-    "cross_border_transaction_ratio"
+    "counterparty_data_quality_score",
+    "customer_contact_verification_score",
+    "historical_review_quality_score",
+    "cash_transaction_count",
+    "cross_border_transaction_count",
+    "days_since_last_profile_update",
+    "kyc_document_age_days"
 ]
 
 # Model Configuration
