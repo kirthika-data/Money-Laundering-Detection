@@ -1,29 +1,35 @@
+
 # Money Laundering Detection - FastAPI Backend
+
 from contextlib import asynccontextmanager
 
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.schemas import PredictionResponse, TransactionInput
-from src.config import FEATURE_COLUMNS
-from src.model_utils import load_artifacts
-from src.predict import predict_account
+from backend.schemas import TransactionInput, PredictionResponse
+from src.models.artifact_loader import load_artifacts
+from src.pipelines.predict import predict_money_laundering
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Load model artifacts once when the API starts
     pipeline, threshold = load_artifacts()
+
     app.state.pipeline = pipeline
     app.state.threshold = threshold
+
     yield
 
 
 app = FastAPI(
     title="Money Laundering Detection API",
-    description="API for detecting potentially suspicious accounts.",
+    description="API for detecting potentially suspicious accounts using a Tuned LightGBM model.",
     version="1.0.0",
     lifespan=lifespan,
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,7 +43,7 @@ app.add_middleware(
 @app.get("/")
 def home():
     return {
-        "message": "Money Laundering Detection API is running",
+        "message": "Money Laundering Detection API is running"
     }
 
 
@@ -49,23 +55,49 @@ def health():
         and hasattr(app.state, "threshold")
         and app.state.threshold is not None
     )
+
     return {
         "status": "ok" if loaded else "degraded",
         "model_loaded": loaded,
-        "feature_count": len(FEATURE_COLUMNS),
+        "model": "Tuned LightGBM",
+        "feature_count": 15,
+        "classification_threshold": (
+            app.state.threshold if loaded else None
+        ),
     }
 
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(data: TransactionInput):
     try:
-        return predict_account(
-            data.model_dump(),
+        input_data = pd.DataFrame([data.model_dump()])
+
+        result = predict_money_laundering(
+            input_data,
             model_pipeline=app.state.pipeline,
             threshold=app.state.threshold,
         )
+
+        prediction = result.iloc[0]
+
+        return {
+            "money_laundering_probability": float(
+                prediction["Money_Laundering_Probability"]
+            ),
+            "predicted_status": int(
+                prediction["Predicted_Status"]
+            ),
+            "prediction_label": str(
+                prediction["Prediction_Label"]
+            ),
+        }
+
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error
+
     except Exception as error:
         raise HTTPException(
             status_code=500,

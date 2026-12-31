@@ -9,16 +9,44 @@ DATASET_DIR = BASE_DIR / "Dataset"
 MODELS_DIR = BASE_DIR / "models"
 RESULTS_DIR = BASE_DIR / "Results"
 
-# Final Model Files
-MODEL_PATH = MODELS_DIR / "trained_model" / "final_money_laundering_model.pkl"
+# Dataset Paths
+RAW_DATA_PATH = (
+    DATASET_DIR / "raw" /
+    "Money_Laundering_Detection.csv"
+)
 
-THRESHOLD_PATH = MODELS_DIR / "threshold" / "final_threshold.pkl"
+CLEANED_DATA_PATH = (
+    DATASET_DIR / "processed" /
+    "Cleaned_Money_Laundering_Detection.csv"
+)
 
-PIPELINE_PATH = MODELS_DIR / "final_pipeline" / "final_money_laundering_pipeline.joblib"
+FEATURE_ENGINEERED_DATA_PATH = (
+    DATASET_DIR / "processed" /
+    "Feature_Engineered_Money_Laundering.csv"
+)
 
-# Dataset Configuration
+TRAIN_DATA_PATH = (
+    DATASET_DIR / "split" /
+    "Train_Selected_Features.csv"
+)
+
+TEST_DATA_PATH = (
+    DATASET_DIR / "split" /
+    "Test_Selected_Features.csv"
+)
+
 TARGET_COLUMN = "money_laundering_status"
-TRAIN_DATA_PATH = DATASET_DIR / "split" / "Train_Selected_Features.csv"
+
+# Final Model Artifacts
+PIPELINE_PATH = (
+    MODELS_DIR / "final_pipeline" /
+    "final_money_laundering_pipeline.joblib"
+)
+
+THRESHOLD_PATH = (
+    MODELS_DIR / "threshold" /
+    "final_threshold.pkl"
+)
 
 # Selected Features
 FEATURE_COLUMNS = [
@@ -41,4 +69,4 @@ FEATURE_COLUMNS = [
 
 # Model Configuration
 MODEL_NAME = "Tuned LightGBM"
-DEFAULT_THRESHOLD = 0.7692 
+DEFAULT_THRESHOLD = 0.7692
