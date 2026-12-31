@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.config import FEATURE_COLUMNS
-from src.predict import predict_money_laundering
+from src.pipelines.predict import predict_money_laundering
 
 
 def test_prediction_output():
